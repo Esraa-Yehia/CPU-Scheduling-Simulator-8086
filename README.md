@@ -1,67 +1,70 @@
-# CPU Scheduling Simulator (8086 Assembly)
+# 🖥️ CPU Scheduling Simulator (8086 Assembly)
 
-An interactive console-based **CPU Scheduling Simulator** built from scratch in **16-bit 8086 Assembly Language** (compatible with **EMU8086** & **TASM**). This project bridges low-level Computer Architecture and Assembly programming with core Operating Systems process scheduling concepts.
+A complete, interactive console-based **CPU Scheduling Simulator** written in **16-bit 8086 Assembly Language** (compatible with **EMU8086** & **TASM**). This project bridges low-level Computer Architecture concepts with Operating Systems process scheduling algorithms.
 
 ---
 
-## Project Vision & Architecture
+## 🎯 Project Overview & Features
 
-Operating systems rely on CPU schedulers to determine the execution order of processes waiting in the ready queue. This simulator models how a CPU allocates execution time across multiple user-defined processes (assuming simultaneous arrival at $t = 0$), computing key performance metrics and presenting them in a structured console interface.
+The simulator models CPU process allocation assuming simultaneous arrival at $t = 0$, supporting up to 5 processes with burst times ranging from `1` to `99`:
 
-### Core Scheduling Formulas
-For each process $P_i$:
-- **Waiting Time ($WT$):** Total time a process spends waiting in the ready queue before execution:
+- **Dual Scheduling Algorithms:**
+  1. **FCFS (First-Come, First-Served):** Executes processes strictly in their arrival order.
+  2. **SJF (Shortest Job First - Non-Preemptive):** Sorts processes in ascending order of Burst Time using **Bubble Sort** while dynamically swapping `PID` tags to preserve process identities (`P1`–`P5`).
+- **Multi-Digit Numeric I/O:** Custom routines (`READ_NUMBER` & `PRINT_NUMBER`) supporting multi-digit inputs and outputs via stack-based decimal division.
+- **Strict Input Validation:** Validates algorithm selection (`1-2`), process count (`1-5`), and burst times (`1-99`) with instant error recovery.
+- **Dynamic Column Alignment:** Automatically adjusts spacing for 1-digit and 2-digit values to keep both the results table and the Gantt Chart aligned.
+- **Performance Metrics & Visualization:** Computes **Waiting Time**, **Turnaround Time**, their averages (`DIV`), and renders an ASCII **Gantt Chart** timeline.
+- **Session Restart Loop:** Allows running multiple simulations consecutively (`Y/N`) with full memory/array reset (`RESET_VARS`).
+
+---
+
+## 📐 Core Scheduling Formulas
+
+For each scheduled process $P_i$:
+- **Waiting Time ($WT$):**
   $$WT[i] = WT[i-1] + Burst[i-1] \quad (\text{with } WT[0] = 0)$$
-- **Turnaround Time ($TAT$):** Total time elapsed from process submission to completion:
+- **Turnaround Time ($TAT$):**
   $$TAT[i] = WT[i] + Burst[i]$$
+- **Average Metrics:**
+  $$\text{Average } WT = \frac{\sum WT[i]}{N}, \qquad \text{Average } TAT = \frac{\sum TAT[i]}{N}$$
 
 ---
 
-## Current Implementation (Version 1)
+## ✅ Completed Milestones
 
-The current release establishes the foundational architecture of the simulator and fully implements the **FCFS (First-Come, First-Served)** scheduling algorithm:
-
-1. **Interactive Menu Interface:** Displays available scheduling options and captures user selection via DOS keyboard interrupts.
-2. **Dynamic Process Input:** Accepts the number of processes ($N \in [1, 5]$) and iteratively reads individual **Burst Times** into a 1D memory array.
-3. **FCFS Execution Engine:** Computes sequential **Waiting Times** and **Turnaround Times** in-place using indexed addressing (`SI`).
-4. **Multi-Digit Numeric Rendering:** Implements a custom stack-based division routine (`PRINT_NUMBER`) capable of printing multi-digit decimal values (e.g., $\ge 10$) onto the DOS console.
-5. **Formatted Output Table:** Displays aligned columns for `Process`, `Burst`, `Waiting`, and `Turnaround` metrics.
+- [x] **Milestone 1:** Core CLI menu, array storage, multi-digit printing (`PRINT_NUMBER`), and **FCFS** scheduling engine.
+- [x] **Milestone 2:** **SJF** sorting implementation (`SORT_SJF` with synchronized `PID` swapping), multi-digit input (`READ_NUMBER`), and input validation.
+- [x] **Milestone 3:** Average metrics computation (`DIV`), dynamic column alignment (`ALIGN_COL`), ASCII **Gantt Chart** rendering (`DRAW_GANTT`), and program restart loop (`RESET_VARS`).
 
 ---
 
-## Future Roadmap (Planned Enhancements)
+## ⚙️ Technical Architecture
 
-The codebase is modularly structured to support upcoming incremental updates:
-- [x] **Phase 1:** Core I/O architecture, array storage, multi-digit printing, and **FCFS** scheduling engine.
-- [ ] **Phase 2:** Integrating a second scheduling algorithm (e.g., *SJF / Priority / Round Robin*) alongside the main menu.
-- [ ] **Phase 3:** Computing **Average Waiting Time** and **Average Turnaround Time** using integer division (`DIV`), plus stricter input validation.
-- [ ] **Phase 4:** Adding an ASCII **Gantt Chart** timeline visualization and a program restart loop (`Y/N`).
-
----
-
-## Technical Highlights & Assembly Concepts
-
-| Component / Concept | Implementation Details |
+| Module / Procedure | Responsibility |
 | :--- | :--- |
-| **Memory Model** | `.MODEL SMALL` with `.STACK 100H` and `.STARTUP` initialization directive. |
-| **Data Structures** | 1D byte arrays (`BURST`, `WAIT`, `TAT`) initialized via `DUP(0)` and traversed using `SI`. |
-| **DOS Interrupts** | `INT 21H` functions: `01H` (char input), `02H` (char output), `09H` (string output), and `4CH` (safe exit). |
-| **ASCII Arithmetic** | Real-time conversion between ASCII characters and decimal integers (`SUB AL, 30H` / `ADD DL, 30H`). |
-| **Modular Procedures** | Decoupled helper routines (`PRINT_TEXT`, `PRINT_CHAR`, `READ_KEY`, `PRINT_NUMBER`) with register preservation (`PUSH`/`POP`). |
+| `RESET_VARS` | Clears `BURST`, `WAIT`, `TAT`, and sum accumulators, and restores `PID` (`1..5`) on restart. |
+| `READ_NUMBER` | Accumulates multi-digit integers (`TEMP_NUM * 10 + digit`) until `Enter` (`0DH`) is pressed. |
+| `SORT_SJF` | Implements nested-loop Bubble Sort on `BURST` while synchronously swapping `PID` entries. |
+| `ALIGN_COL` | Dynamically outputs 8 or 9 spaces based on digit count (`>= 10` vs `< 10`) for table alignment. |
+| `DRAW_GANTT` | Renders process execution boxes and aligns completion timestamps (`TAT`) beneath timeline bars. |
+| `PRINT_NUMBER` | Extracts decimal digits via repeated division by 10 and prints them in order using the Stack (`PUSH`/`POP`). |
 
 ---
 
-## Output Preview (Milestone 1 - FCFS)
+## 📸 Output Previews
 
-![Milestone 1 Output](milestone1_output.png)
+### 1. Final Release — SJF Scheduling & Gantt Chart
+![Final SJF Output](final_sjf_output.png)
+
+### 2. Milestone 1 — Initial FCFS Implementation
+![Milestone 1 Output](v1_output.png)
 
 ---
 
-## How to Run
+## ▶️ How to Run
 
-1. Open **EMU8086** (or any 8086-compatible assembler).
-2. Load `milestone1_fcfs.asm`.
-3. Click **Emulate** $\rightarrow$ **Run** (recommended: set *Step Delay* to `0 ms` for instant execution).
-4. Select an algorithm, enter the number of processes (`1-5`), and input the burst time for each process..asm`.
-3. Click **Emulate** and then **Run** (set *Step Delay* to `0 ms` for instant output)[cite: 3].
-4. Enter the algorithm choice, number of processes (`1-5`), and burst time for each process[cite: 3].
+1. Open **EMU8086**.
+2. Load `final_cpu_scheduler.asm`.
+3. Click **Emulate** $\rightarrow$ **Run** (set *Step Delay* to `0 ms` for instant execution).
+4. Choose an algorithm (`1` for FCFS, `2` for SJF), enter the number of processes (`1-5`), input each Burst Time (`1-99`) followed by `Enter`, and press `Y` at the end to test another case.
